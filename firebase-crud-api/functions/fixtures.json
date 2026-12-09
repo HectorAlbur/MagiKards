@@ -1,0 +1,85 @@
+{
+  "expansiones": {
+    "demo-expansion": {
+      "nombre": "Escarlata y Púrpura (demo)",
+      "serie": "Escarlata y Púrpura",
+      "codigo": "SV-DEMO",
+      "activa": true
+    }
+  },
+  "productos": {
+    "demo-producto": {
+      "nombre": "Pikachu - carta de ejemplo",
+      "sku": "DEMO-PIKA",
+      "tipo": "carta",
+      "expansionId": "demo-expansion",
+      "precioCentavos": 15000,
+      "stock": 8,
+      "idioma": "es",
+      "condicion": "near_mint",
+      "activo": true,
+      "numeroCarta": "001",
+      "rareza": "Común"
+    },
+    "demo-sobre": {
+      "nombre": "Sobre de demostración",
+      "sku": "DEMO-SOBRE",
+      "tipo": "sobre",
+      "expansionId": "demo-expansion",
+      "precioCentavos": 9900,
+      "stock": 8,
+      "idioma": "es",
+      "condicion": "sellado",
+      "activo": true,
+      "numeroCarta": "no aplica",
+      "rareza": "no aplica"
+    }
+  },
+  "usuarios": {
+    "demo-usuario": {
+      "authUid": "demo-uid-no-autenticable",
+      "nombre": "Cliente ficticio",
+      "email": "cliente@example.test",
+      "activo": true
+    }
+  },
+  "carritos": {
+    "demo-carrito": {
+      "usuarioId": "demo-usuario",
+      "items": [
+        {
+          "productoId": "demo-producto",
+          "cantidad": 1
+        }
+      ],
+      "estado": "activo"
+    }
+  },
+  "pedidos": {
+    "demo-pedido": {
+      "usuarioId": "demo-usuario",
+      "items": [
+        {
+          "productoId": "demo-producto",
+          "nombre": "Pikachu - carta de ejemplo",
+          "cantidad": 1,
+          "precioUnitarioCentavos": 15000
+        }
+      ],
+      "envioCentavos": 5000,
+      "totalCentavos": 20000,
+      "moneda": "MXN",
+      "estado": "pendiente",
+      "fecha": "2026-12-01"
+    }
+  },
+  "pagos": {
+    "demo-pago": {
+      "pedidoId": "demo-pedido",
+      "importeCentavos": 20000,
+      "moneda": "MXN",
+      "metodo": "simulado",
+      "estado": "pendiente"
+    }
+  }
+}

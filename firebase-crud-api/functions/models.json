@@ -1,0 +1,354 @@
+{
+  "expansiones": {
+    "type": "object",
+    "properties": {
+      "nombre": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "serie": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "codigo": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "activa": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "nombre",
+      "serie",
+      "codigo",
+      "activa"
+    ],
+    "additionalProperties": false
+  },
+  "productos": {
+    "type": "object",
+    "properties": {
+      "nombre": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "sku": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "tipo": {
+        "type": "string",
+        "enum": [
+          "carta",
+          "sobre",
+          "etb",
+          "caja",
+          "accesorio"
+        ]
+      },
+      "expansionId": {
+        "type": "string",
+        "nullable": true,
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "precioCentavos": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "stock": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "idioma": {
+        "type": "string",
+        "enum": [
+          "es",
+          "en",
+          "ja",
+          "otro",
+          "no_aplica"
+        ]
+      },
+      "condicion": {
+        "type": "string",
+        "enum": [
+          "sellado",
+          "near_mint",
+          "lightly_played",
+          "moderately_played",
+          "heavily_played",
+          "damaged",
+          "no_aplica"
+        ]
+      },
+      "activo": {
+        "type": "boolean"
+      },
+      "numeroCarta": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "rareza": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "imagenUrl": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "required": [
+      "nombre",
+      "sku",
+      "tipo",
+      "expansionId",
+      "precioCentavos",
+      "stock",
+      "idioma",
+      "condicion",
+      "activo"
+    ],
+    "additionalProperties": false
+  },
+  "usuarios": {
+    "type": "object",
+    "properties": {
+      "authUid": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "nombre": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "email": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "activo": {
+        "type": "boolean"
+      },
+      "apellidos": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "nombreEntrenador": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "required": [
+      "authUid",
+      "nombre",
+      "email",
+      "activo"
+    ],
+    "additionalProperties": false
+  },
+  "carritos": {
+    "type": "object",
+    "properties": {
+      "usuarioId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productoId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "cantidad": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "productoId",
+            "cantidad"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 50
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "activo",
+          "convertido",
+          "abandonado"
+        ]
+      }
+    },
+    "required": [
+      "usuarioId",
+      "items",
+      "estado"
+    ],
+    "additionalProperties": false
+  },
+  "pedidos": {
+    "type": "object",
+    "properties": {
+      "usuarioId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "productoId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "nombre": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "cantidad": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            },
+            "precioUnitarioCentavos": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "productoId",
+            "nombre",
+            "cantidad",
+            "precioUnitarioCentavos"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 50
+      },
+      "envioCentavos": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "totalCentavos": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000000
+      },
+      "moneda": {
+        "type": "string",
+        "enum": [
+          "MXN"
+        ]
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "pendiente",
+          "confirmado",
+          "enviado",
+          "entregado",
+          "cancelado"
+        ]
+      },
+      "fecha": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "required": [
+      "usuarioId",
+      "items",
+      "envioCentavos",
+      "totalCentavos",
+      "moneda",
+      "estado",
+      "fecha"
+    ],
+    "additionalProperties": false
+  },
+  "pagos": {
+    "type": "object",
+    "properties": {
+      "pedidoId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      },
+      "importeCentavos": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000000
+      },
+      "moneda": {
+        "type": "string",
+        "enum": [
+          "MXN"
+        ]
+      },
+      "metodo": {
+        "type": "string",
+        "enum": [
+          "tarjeta",
+          "transferencia",
+          "efectivo",
+          "simulado"
+        ]
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "pendiente",
+          "aprobado",
+          "rechazado",
+          "reembolsado"
+        ]
+      },
+      "referencia": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 300
+      }
+    },
+    "required": [
+      "pedidoId",
+      "importeCentavos",
+      "moneda",
+      "metodo",
+      "estado"
+    ],
+    "additionalProperties": false
+  }
+}
