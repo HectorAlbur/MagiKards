@@ -1,0 +1,16 @@
+{
+  "expansiones": [
+    { "clave": "sv151", "nombre": "Escarlata y Púrpura 151", "serie": "Escarlata y Púrpura", "codigo": "MEW", "activa": true },
+    { "clave": "obsidiana", "nombre": "Llamas Obsidianas", "serie": "Escarlata y Púrpura", "codigo": "OBF", "activa": true }
+  ],
+  "productos": [
+    { "expansion": "sv151", "nombre": "Pikachu", "sku": "MEW-025-ES", "tipo": "carta", "precioCentavos": 4500, "stock": 12, "idioma": "es", "condicion": "near_mint", "activo": true, "numeroCarta": "025/165", "rareza": "Común", "imagenUrl": "https://images.pokemontcg.io/sv3pt5/25.png" },
+    { "expansion": "sv151", "nombre": "Charizard ex", "sku": "MEW-006-ES", "tipo": "carta", "precioCentavos": 89000, "stock": 2, "idioma": "es", "condicion": "near_mint", "activo": true, "numeroCarta": "006/165", "rareza": "Doble rara", "imagenUrl": "https://images.pokemontcg.io/sv3pt5/6.png" },
+    { "expansion": "sv151", "nombre": "Mew ex", "sku": "MEW-151-ES", "tipo": "carta", "precioCentavos": 32000, "stock": 4, "idioma": "es", "condicion": "lightly_played", "activo": true, "numeroCarta": "151/165", "rareza": "Doble rara", "imagenUrl": "https://images.pokemontcg.io/sv3pt5/151.png" },
+    { "expansion": "sv151", "nombre": "Bulbasaur", "sku": "MEW-001-ES", "tipo": "carta", "precioCentavos": 3000, "stock": 20, "idioma": "es", "condicion": "near_mint", "activo": true, "numeroCarta": "001/165", "rareza": "Común", "imagenUrl": "https://images.pokemontcg.io/sv3pt5/1.png" },
+    { "expansion": "sv151", "nombre": "Sobre Escarlata y Púrpura 151", "sku": "MEW-SOBRE", "tipo": "sobre", "precioCentavos": 12900, "stock": 40, "idioma": "es", "condicion": "sellado", "activo": true },
+    { "expansion": "sv151", "nombre": "Elite Trainer Box 151", "sku": "MEW-ETB", "tipo": "etb", "precioCentavos": 149900, "stock": 5, "idioma": "en", "condicion": "sellado", "activo": true },
+    { "expansion": "obsidiana", "nombre": "Sobre Llamas Obsidianas", "sku": "OBF-SOBRE", "tipo": "sobre", "precioCentavos": 9900, "stock": 30, "idioma": "es", "condicion": "sellado", "activo": true },
+    { "expansion": null, "nombre": "Micas protectoras (100 pzas)", "sku": "ACC-MICAS-100", "tipo": "accesorio", "precioCentavos": 18900, "stock": 25, "idioma": "no_aplica", "condicion": "no_aplica", "activo": true }
+  ]
+}
