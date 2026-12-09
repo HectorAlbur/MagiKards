@@ -8,16 +8,27 @@ import UIKit
 
 //Intancia vistas y las muestra mediante el viewController
 final class AppCoordinator {
+    private let window: UIWindow
     private let navigationController: UINavigationController
     private let factory: ViewControllerFactory
+    private var mainTabCoordinator: MainTabCoordinator?
 
-    init(navigationController: UINavigationController, factory: ViewControllerFactory) {
+    init(window: UIWindow,
+         navigationController: UINavigationController,
+         factory: ViewControllerFactory) {
+        self.window = window
         self.navigationController = navigationController
         self.factory = factory
     }
 
-    //Instancia la vista welcomeViewController porque es la primera pantalla de la app
+    //La primera pantalla de la app es Welcome
     func start() {
+        showWelcome()
+        window.rootViewController = navigationController
+        window.makeKeyAndVisible()
+    }
+
+    private func showWelcome() {
         let viewController = factory.makeWelcomeViewController(
             onShowLogin: { [weak self] in
                 self?.showLogin()
@@ -25,7 +36,7 @@ final class AppCoordinator {
             onShowSignUp: { [weak self] in
                 self?.showSignUp()
             })
-        navigationController.setViewControllers([viewController], animated: true)
+        navigationController.setViewControllers([viewController], animated: false)
     }
 
     private func showLogin() {
@@ -35,8 +46,8 @@ final class AppCoordinator {
             return
         }
         let viewController = factory.makeLoginViewController(
-            onLoginSuccess: { [weak self] user in
-                self?.showHome(user: user)
+            onLoginSuccess: { [weak self] _ in
+                self?.showMainTabs()
             },
             onShowSignUp: { [weak self] in
                 self?.showSignUp()
@@ -51,8 +62,8 @@ final class AppCoordinator {
             return
         }
         let viewController = factory.makeSignUpViewController(
-            onSignUpSuccess: { [weak self] user in
-                self?.showHome(user: user)
+            onSignUpSuccess: { [weak self] _ in
+                self?.showPersonalInfo()
             },
             onShowLogin: { [weak self] in
                 self?.showLogin()
@@ -60,29 +71,63 @@ final class AppCoordinator {
         navigationController.pushViewController(viewController, animated: true)
     }
 
-    //Al iniciar sesión o registrarse se reemplaza toda la pila para que no se pueda regresar al login
-    private func showHome(user: User) {
-        let viewController = factory.makeHomeViewController(user: user) { [weak self] in
-            self?.start()
+    //Después de registrarse el usuario completa su perfil de entrenador (como en Bankodemia)
+    private func showPersonalInfo() {
+        let viewController = factory.makePersonalInfoViewController(isOnboarding: true) { [weak self] in
+            self?.showMainTabs()
         }
-        navigationController.setViewControllers([viewController], animated: true)
+        //Ya tiene cuenta: no tiene sentido regresar al registro
+        viewController.navigationItem.hidesBackButton = true
+        navigationController.pushViewController(viewController, animated: true)
     }
 
-    //Si qusieramos agregar la navegación a otra pantalla, primero debemos definir el
-    //método en ViewControllerFactory y aquí definir el método para crear el viewController
-    //y movernos a esa pantalla
+    //Al iniciar sesión se cambia la raíz de la ventana por las pestañas Tienda / Carrito / Perfil
+    private func showMainTabs() {
+        let coordinator = MainTabCoordinator(factory: factory) { [weak self] in
+            self?.logout()
+        }
+        coordinator.start()
+        mainTabCoordinator = coordinator
+        setRoot(coordinator.tabBarController)
+    }
+
+    private func logout() {
+        mainTabCoordinator = nil
+        showWelcome()
+        setRoot(navigationController)
+    }
+
+    private func setRoot(_ viewController: UIViewController) {
+        window.rootViewController = viewController
+        UIView.transition(with: window,
+                          duration: 0.3,
+                          options: .transitionCrossDissolve,
+                          animations: nil)
+    }
 }
 
 protocol ViewControllerFactory {
+    //Acceso y registro
     func makeWelcomeViewController(onShowLogin: @escaping () -> Void,
                                    onShowSignUp: @escaping () -> Void) -> UIViewController
     func makeLoginViewController(onLoginSuccess: @escaping (User) -> Void,
                                  onShowSignUp: @escaping () -> Void) -> UIViewController
     func makeSignUpViewController(onSignUpSuccess: @escaping (User) -> Void,
                                   onShowLogin: @escaping () -> Void) -> UIViewController
-    func makeHomeViewController(user: User,
-                                onSignOut: @escaping () -> Void) -> UIViewController
-    func makePersonalInfoViewController(onSaveSuccess: @escaping () -> Void) -> UIViewController
+    func makePersonalInfoViewController(isOnboarding: Bool,
+                                        onSaved: @escaping () -> Void) -> UIViewController
+    //Pestaña Tienda
+    func makeHomeViewController(onSelectProduct: @escaping (Product) -> Void) -> UIViewController
+    func makeProductDetailViewController(product: Product,
+                                         onAddedToCart: @escaping () -> Void) -> UIViewController
+    //Pestaña Carrito
+    func makeCartViewController(onGoShopping: @escaping () -> Void,
+                                onOrderCompleted: @escaping () -> Void) -> UIViewController
+    //Pestaña Perfil
+    func makeProfileViewController(onEditProfile: @escaping () -> Void,
+                                   onShowOrders: @escaping () -> Void,
+                                   onLogout: @escaping () -> Void) -> UIViewController
+    func makeOrdersViewController() -> UIViewController
 
     //Cada que hagamos una pantalla se agrega aquí su método.
     //Si alguna pantalla necesitara una dependencia, la dependencia se pone como
@@ -90,8 +135,23 @@ protocol ViewControllerFactory {
 }
 
 final class AppDIContainer: ViewControllerFactory {
-    //Un solo repositorio de autenticación compartido por todas las pantallas
-    private lazy var authRepository: AuthRepositoryProtocol = FirebaseAuthRepository()
+    private let apiClient: APIClientProtocol
+    private let authRepository: AuthRepositoryProtocol
+    private let userRepository: UserRepositoryProtocol
+    private let productRepository: ProductRepositoryProtocol
+    private let cartRepository: CartRepositoryProtocol
+    private let orderRepository: OrderRepositoryProtocol
+
+    //Un solo cliente y un solo repositorio de cada tipo, compartidos por todas las pantallas
+    init(apiClient: APIClientProtocol = APIClient(),
+         authRepository: AuthRepositoryProtocol = FirebaseAuthRepository()) {
+        self.apiClient = apiClient
+        self.authRepository = authRepository
+        self.userRepository = UserRepository(client: apiClient)
+        self.productRepository = ProductRepository(client: apiClient)
+        self.cartRepository = CartRepository(client: apiClient)
+        self.orderRepository = OrderRepository(client: apiClient)
+    }
 
     func makeWelcomeViewController(onShowLogin: @escaping () -> Void,
                                    onShowSignUp: @escaping () -> Void) -> UIViewController {
@@ -122,18 +182,68 @@ final class AppDIContainer: ViewControllerFactory {
         return viewController
     }
 
-    func makeHomeViewController(user: User,
-                                onSignOut: @escaping () -> Void) -> UIViewController {
-        let presenter = HomePresenter(user: user,
-                                      authRepository: authRepository,
-                                      onSignOut: onSignOut)
+    func makePersonalInfoViewController(isOnboarding: Bool,
+                                        onSaved: @escaping () -> Void) -> UIViewController {
+        let presenter = PersonalInfoPresenter(isOnboarding: isOnboarding,
+                                              authRepository: authRepository,
+                                              userRepository: userRepository,
+                                              onSaved: onSaved)
+        let viewController = PersonalInfoViewController(presenter: presenter)
+        presenter.view = viewController
+        return viewController
+    }
+
+    func makeHomeViewController(onSelectProduct: @escaping (Product) -> Void) -> UIViewController {
+        let presenter = HomePresenter(authRepository: authRepository,
+                                      productRepository: productRepository,
+                                      cartRepository: cartRepository,
+                                      onSelectProduct: onSelectProduct)
         let viewController = HomeViewController(presenter: presenter)
         presenter.view = viewController
         return viewController
     }
 
-    func makePersonalInfoViewController(onSaveSuccess: @escaping () -> Void) -> UIViewController {
-        let presenter = PersonalInfoPresenter(onSaveSuccess: onSaveSuccess)
-        return PersonalInfoViewController(presenter: presenter)
+    func makeProductDetailViewController(product: Product,
+                                         onAddedToCart: @escaping () -> Void) -> UIViewController {
+        let presenter = ProductDetailPresenter(product: product,
+                                               productRepository: productRepository,
+                                               cartRepository: cartRepository,
+                                               onAddedToCart: onAddedToCart)
+        let viewController = ProductDetailViewController(presenter: presenter)
+        presenter.view = viewController
+        return viewController
+    }
+
+    func makeCartViewController(onGoShopping: @escaping () -> Void,
+                                onOrderCompleted: @escaping () -> Void) -> UIViewController {
+        let presenter = CartPresenter(cartRepository: cartRepository,
+                                      productRepository: productRepository,
+                                      orderRepository: orderRepository,
+                                      onGoShopping: onGoShopping,
+                                      onOrderCompleted: onOrderCompleted)
+        let viewController = CartViewController(presenter: presenter)
+        presenter.view = viewController
+        return viewController
+    }
+
+    func makeProfileViewController(onEditProfile: @escaping () -> Void,
+                                   onShowOrders: @escaping () -> Void,
+                                   onLogout: @escaping () -> Void) -> UIViewController {
+        let presenter = ProfilePresenter(authRepository: authRepository,
+                                         userRepository: userRepository,
+                                         orderRepository: orderRepository,
+                                         onEditProfile: onEditProfile,
+                                         onShowOrders: onShowOrders,
+                                         onLogout: onLogout)
+        let viewController = ProfileViewController(presenter: presenter)
+        presenter.view = viewController
+        return viewController
+    }
+
+    func makeOrdersViewController() -> UIViewController {
+        let presenter = OrdersPresenter(orderRepository: orderRepository)
+        let viewController = OrdersViewController(presenter: presenter)
+        presenter.view = viewController
+        return viewController
     }
 }
