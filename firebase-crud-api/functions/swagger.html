@@ -1,0 +1,7 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>API CRUD | Swagger</title></head><body><div id="swagger-ui">Cargando documentación...</div><script>
+const base = location.pathname.replace(/\/docs\/?$/, '');
+const css = document.createElement('link'); css.rel='stylesheet'; css.href=base+'/swagger-assets/swagger-ui.css'; document.head.appendChild(css);
+const js = document.createElement('script'); js.src=base+'/swagger-assets/swagger-ui-bundle.js';
+js.onload=async()=>{try{const r=await fetch(base+'/openapi.json'); if(!r.ok)throw Error('No se pudo cargar OpenAPI'); const spec=await r.json(); spec.servers=[{url:location.origin+base}]; SwaggerUIBundle({spec,dom_id:'#swagger-ui',persistAuthorization:false});}catch(e){document.querySelector('#swagger-ui').textContent=e.message;}};
+js.onerror=()=>{document.querySelector('#swagger-ui').textContent='No se pudo cargar Swagger UI.'}; document.head.appendChild(js);
+</script></body></html>
